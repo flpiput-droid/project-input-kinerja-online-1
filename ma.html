@@ -1,0 +1,57 @@
+class AuthManager {
+    constructor() {
+        this.storage = new StorageManager();
+        this.currentUser = null;
+    }
+    
+    // Login
+    async login(email, password) {
+        // Validasi
+        if (!email || !password) {
+            return { success: false, message: 'Email dan password harus diisi' };
+        }
+        
+        // Demo login (bisa diganti dengan API call)
+        if (email === 'demo@aura.com' && password === 'professional123') {
+            const user = {
+                id: 1,
+                name: 'Alexander Putra',
+                email: email,
+                role: 'Product Manager',
+                avatar: 'AP',
+                loginAt: new Date().toISOString()
+            };
+            this.storage.save(APP_CONFIG.STORAGE_KEY.USER, user);
+            this.currentUser = user;
+            return { success: true, user: user };
+        }
+        
+        return { success: false, message: 'Email atau password salah' };
+    }
+    
+    // Logout
+    logout() {
+        this.storage.remove(APP_CONFIG.STORAGE_KEY.USER);
+        this.currentUser = null;
+        window.location.href = 'login.html';
+    }
+    
+    // Cek session
+    checkSession() {
+        const user = this.storage.get(APP_CONFIG.STORAGE_KEY.USER);
+        if (user) {
+            this.currentUser = user;
+            return true;
+        }
+        return false;
+    }
+    
+    // Redirect jika belum login
+    requireAuth() {
+        if (!this.checkSession()) {
+            window.location.href = 'login.html';
+            return false;
+        }
+        return true;
+    }
+}

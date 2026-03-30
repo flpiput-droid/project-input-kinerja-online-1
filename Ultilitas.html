@@ -1,0 +1,41 @@
+// Format tanggal Indonesia
+function formatTanggalIndonesia(date) {
+    const options = { 
+        weekday: 'long', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+    };
+    return new Date(date).toLocaleDateString('id-ID', options);
+}
+
+// Format waktu
+function formatWaktu(time) {
+    return time.substring(0, 5);
+}
+
+// Validasi input
+function validateKinerja(data) {
+    const errors = [];
+    if (!data.tanggal) errors.push('Tanggal harus diisi');
+    if (!data.kegiatan) errors.push('Kegiatan harus diisi');
+    if (data.kegiatan && data.kegiatan.length < 3) errors.push('Kegiatan minimal 3 karakter');
+    if (data.kegiatan && data.kegiatan.length > 200) errors.push('Kegiatan maksimal 200 karakter');
+    if (!data.output) errors.push('Output harus diisi');
+    return errors;
+}
+
+// Export ke Excel/PDF
+function exportToExcel(data, filename) {
+    // Implementasi export ke Excel
+}
+
+// Download file
+function downloadFile(content, filename, type) {
+    const blob = new Blob([content], { type: type });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(link.href);
+}

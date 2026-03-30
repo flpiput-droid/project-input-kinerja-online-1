@@ -1,0 +1,54 @@
+class ExportManager {
+    // Export ke Excel
+    static toExcel(activities, filename = 'laporan_kinerja') {
+        const headers = ['No', 'Tanggal', 'Jam', 'Kegiatan', 'Output'];
+        const rows = activities.map((act, index) => [
+            index + 1,
+            act.tanggal,
+            act.jam,
+            act.kegiatan,
+            act.output
+        ]);
+        
+        let csv = headers.join(',') + '\n';
+        rows.forEach(row => {
+            csv += row.map(cell => `"${cell}"`).join(',') + '\n';
+        });
+        
+        const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `${filename}_${new Date().toISOString().split('T')[0]}.csv`;
+        link.click();
+    }
+    
+    // Export ke PDF (menggunakan html2pdf)
+    static toPDF(elementId, filename = 'laporan_kinerja') {
+        const element = document.getElementById(elementId);
+        const opt = {
+            margin: 1,
+            filename: `${filename}_${new Date().toISOString().split('T')[0]}.pdf`,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+        };
+        
+        html2pdf().set(opt).from(element).save();
+    }
+    
+    // Print laporan
+    static print(elementId) {
+        const printContent = document.getElementById(elementId).innerHTML;
+        const originalContent = document.body.innerHTML;
+        
+        document.body.innerHTML = `
+            <div style="padding: 20px; font-family: Arial, sans-serif;">
+                ${printContent}
+            </div>
+        `;
+        
+        window.print();
+        document.body.innerHTML = originalContent;
+        window.location.reload();
+    }
+}

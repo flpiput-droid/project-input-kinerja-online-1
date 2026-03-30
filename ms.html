@@ -1,0 +1,53 @@
+class StorageManager {
+    constructor() {
+        this.storage = localStorage;
+    }
+    
+    // Simpan data
+    save(key, data) {
+        try {
+            this.storage.setItem(key, JSON.stringify(data));
+            return true;
+        } catch(e) {
+            console.error('Storage error:', e);
+            return false;
+        }
+    }
+    
+    // Ambil data
+    get(key) {
+        try {
+            const data = this.storage.getItem(key);
+            return data ? JSON.parse(data) : null;
+        } catch(e) {
+            return null;
+        }
+    }
+    
+    // Hapus data
+    remove(key) {
+        this.storage.removeItem(key);
+    }
+    
+    // Bersihkan semua data
+    clear() {
+        this.storage.clear();
+    }
+    
+    // Backup data ke file
+    backup() {
+        const allData = {};
+        for(let i = 0; i < this.storage.length; i++) {
+            const key = this.storage.key(i);
+            allData[key] = this.get(key);
+        }
+        return allData;
+    }
+    
+    // Restore dari backup
+    restore(backupData) {
+        Object.keys(backupData).forEach(key => {
+            this.save(key, backupData[key]);
+        });
+    }
+}

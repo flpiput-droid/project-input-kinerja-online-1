@@ -1,0 +1,114 @@
+<?php
+header('Content-Type: application/json');
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE');
+header('Access-Control-Allow-Headers: Content-Type, Authorization');
+
+require_once '../config/database.php';
+
+class KinerjaAPI {
+    private $db;
+    
+    public function __construct() {
+        $this->db = Database::getInstance();
+    }
+    
+    // GET: Ambil semua kegiatan user
+    public function getActivities($user_id, $tanggal_start = null, $tanggal_end = null) {
+        $sql = "SELECT * FROM kegiatan_kinerja WHERE user_id = ?";
+        $params = [$user_id];
+        
+        if ($tanggal_start && $tanggal_end) {
+            $sql .= " AND tanggal BETWEEN ? AND ?";
+            $params[] = $tanggal_start;
+            $params[] = $tanggal_end;
+        }
+        
+        $sql .= " ORDER BY tanggal DESC, jam DESC";
+        
+        return $this->db->query($sql, $params);
+    }
+    
+    // POST: Tambah kegiatan baru
+    public function addActivity($data) {
+        // Validasi
+        if (empty($data['tanggal']) || empty($data['jam']) || 
+            empty($data['kegiatan']) || empty($data['output'])) {
+            return ['success' => false, 'message' => 'Semua field harus diisi'];
+        }
+        
+        $sql = "INSERT INTO kegiatan_kinerja (user_id, tanggal, jam, kegiatan, output) 
+                VALUES (?, ?, ?, ?, ?)";
+        
+        $result = $this->db->execute($sql, [
+            $data['user_id'],
+            $data['tanggal'],
+            $data['jam'],
+            $data['kegiatan'],
+            $data['output']
+        ]);
+        
+        if ($result) {
+            return ['success' => true, 'id' => $this->db->lastInsertId()];
+        }
+        
+        return ['success' => false, 'message' => 'Gagal menyimpan data'];
+    }
+    
+    // PUT: Update kegiatan
+    public function updateActivity($id, $data) {
+        $sql = "UPDATE kegiatan_kinerja SET 
+                tanggal = ?, jam = ?, kegiatan = ?, output = ? 
+                WHERE id = ? AND user_id = ?";
+        
+        $result = $this->db->execute($sql, [
+            $data['tanggal'],
+            $data['jam'],
+            $data['kegiatan'],
+            $data['output'],
+            $id,
+            $data['user_id']
+        ]);
+        
+        return ['success' => $result];
+    }
+    
+    // DELETE: Hapus kegiatan
+    public function deleteActivity($id, $user_id) {
+        $sql = "DELETE FROM kegiatan_kinerja WHERE id = ? AND user_id = ?";
+        $result = $this->db->execute($sql, [$id, $user_id]);
+        
+        return ['success' => $result];
+    }
+}
+
+// Handle request
+$api = new KinerjaAPI();
+$method = $_SERVER['REQUEST_METHOD'];
+
+switch($method) {
+    case 'GET':
+        $user_id = $_GET['user_id'] ?? 0;
+        $start = $_GET['start'] ?? null;
+        $end = $_GET['end'] ?? null;
+        echo json_encode($api->getActivities($user_id, $start, $end));
+        break;
+        
+    case 'POST':
+        $data = json_decode(file_get_contents('php://input'), true);
+        echo json_encode($api->addActivity($data));
+        break;
+        
+    case 'PUT':
+        $id = $_GET['id'] ?? 0;
+        $data = json_decode(file_get_contents('php://input'), true);
+        echo json_encode($api->updateActivity($id, $data));
+        break;
+        
+    case 'DELETE':
+        $id = $_GET['id'] ?? 0;
+        $user_id = $_GET['user_id'] ?? 0;
+        echo json_encode($api->deleteActivity($id, $user_id));
+        break;
+}
+?>

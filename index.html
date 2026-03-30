@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Dashboard | Aura Workspace — Professional Hub</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js untuk visualisasi data profesional -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f4f7fc;
+            color: #1a2c3e;
+            overflow-x: hidden;
+        }
+
+        /* premium gradient background subtle */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 30%, rgba(44,110,158,0.02) 0%, rgba(15,43,61,0.01) 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* layout utama */
+        .app-wrapper {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ========= SIDEBAR MODERN ========= */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #ffffff 0%, #fefefe 100%);
+            backdrop-filter: blur(0px);
+            border-right: 1px solid rgba(0, 0, 0, 0.05);
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.02);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 10;
+            transition: all 0.25s ease;
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.8rem 1.5rem 1.8rem;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #0f2b3d;
+        }
+
+        .logo-area i {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #2c6e9e, #1f4b6e);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo-area span {
+            font-family: 'DM Serif Display', serif;
+            letter-spacing: -0.3px;
+        }
+
+        .user-badge {
+            margin-top: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.6rem;
+            background: #f8fafd;
+            border-radius: 1rem;
+        }
+
+        .avatar {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(145deg, #2c6e9e, #1a4c6e);
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .user-info h4 {
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .user-info p {
+            font-size: 0.7rem;
+            color: #5f7f9a;
+        }
+
+        /* navigation */
+        .nav-menu {
+            flex: 1;
+            padding: 2rem 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            border-radius: 0.9rem;
+            color: #4a6479;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .nav-item i {
+            width: 24px;
+            font-size: 1.2rem;
+        }
+
+        .nav-item.active {
+            background: #eef3fc;
+            color: #1f6e9c;
+            font-weight: 600;
+        }
+
+        .nav-item:hover:not(.active) {
+            background: #f1f6fa;
+            color: #2c6e9e;
+        }
+
+        .logout-btn {
+            margin: 1rem 1.2rem 2rem 1.2rem;
+            padding: 0.8rem;
+            background: #fff1f0;
+            color: #b33a34;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: #ffe0de;
+        }
+
+        /* main content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem 2rem 2rem 2rem;
+        }
+
+        /* top bar */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .page-title h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+
+        .page-title p {
+            color: #5f7e99;
+            font-size: 0.85rem;
+            margin-top: 0.2rem;
+        }
+
+        .date-badge {
+            background: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+            border: 1px solid #e2edf2;
+        }
+
+        /* card grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+            border: 1px solid #eef3fa;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px -12px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            background: #eef6fc;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            color: #2c6e9e;
+            font-size: 1.5rem;
+        }
+
+        .stat-card h3 {
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #6f8eaa;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0.5rem 0 0.2rem;
+        }
+
+        /* row dua kolom */
+        .dashboard-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card-panel {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            border: 1px solid #eef3fa;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.2rem;
+            font-weight: 600;
+        }
+
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid #f0f4f9;
+        }
+
+        .activity-dot {
+            width: 10px;
+            height: 10px;
+            background: #2c6e9e;
+            border-radius: 50%;
+        }
+
+        .project-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .project-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .progress-bar {
+            width: 140px;
+            height: 6px;
+            background: #e3ecf3;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #2c6e9e;
+            border-radius: 10px;
+            width: 0%;
+        }
+
+        /* chart container */
+        .chart-container {
+            margin-top: 0.5rem;
+            height: 220px;
+            position: relative;
+        }
+
+        /* responsive */
+        @media (max-width: 900px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                transition: 0.2s;
+                z-index: 100;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .dashboard-row {
+                grid-template-columns: 1fr;
+            }
+            .menu-toggle {
+                display: block;
+            }
+        }
+
+        .menu-toggle {
+            display: none;
+            background: white;
+            border: none;
+            font-size: 1.5rem;
+            padding: 0.5rem;
+            border-radius: 0.8rem;
+            cursor: pointer;
+            margin-right: 1rem;
+        }
+
+        @media (max-width: 900px) {
+            .menu-toggle {
+                display: block;
+            }
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 90;
+            display: none;
+        }
+        .overlay.active {
+            display: block;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #8ca3b5;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e6edf3;
+        }
+    </style>
+</head>
+<body>
+<div class="app-wrapper">
+    <!-- overlay mobile -->
+    <div class="overlay" id="mobileOverlay"></div>
+    
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-area">
+                <i class="fas fa-bolt"></i>
+                <span>Aura</span>
+            </div>
+            <div class="user-badge">
+                <div class="avatar" id="userAvatar">AD</div>
+                <div class="user-info">
+                    <h4 id="userNameDisplay">Alexander Putra</h4>
+                    <p>Product Manager</p>
+                </div>
+            </div>
+        </div>
+        <div class="nav-menu">
+            <div class="nav-item active" data-tab="dashboard">
+                <i class="fas fa-tachometer-alt"></i> <span>Dashboard</span>
+            </div>
+            <div class="nav-item" data-tab="projects">
+                <i class="fas fa-folder-tree"></i> <span>Projects</span>
+            </div>
+            <div class="nav-item" data-tab="analytics">
+                <i class="fas fa-chart-line"></i> <span>Analytics</span>
+            </div>
+            <div class="nav-item" data-tab="team">
+                <i class="fas fa-users"></i> <span>Team</span>
+            </div>
+            <div class="nav-item" data-tab="settings">
+                <i class="fas fa-sliders-h"></i> <span>Settings</span>
+            </div>
+        </div>
+        <div class="logout-btn" id="logoutBtn">
+            <i class="fas fa-sign-out-alt"></i> <span>Keluar</span>
+        </div>
+    </aside>
+
+    <!-- main area -->
+    <main class="main-content">
+        <div class="top-bar">
+            <div style="display: flex; align-items: center;">
+                <button class="menu-toggle" id="menuToggleBtn"><i class="fas fa-bars"></i></button>
+                <div class="page-title">
+                    <h1 id="mainHeading">Dashboard</h1>
+                    <p id="subHeading">Ringkasan performa & aktivitas terkini</p>
+                </div>
+            </div>
+            <div class="date-badge" id="currentDate"></div>
+        </div>
+
+        <!-- Stats cards -->
+        <div class="stats-grid" id="statsContainer">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-chart-simple"></i></div>
+                <h3>Total Revenue</h3>
+                <div class="stat-number">$124.8K</div>
+                <small>↑ 12% vs last month</small>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-users-viewfinder"></i></div>
+                <h3>Active Users</h3>
+                <div class="stat-number">2,845</div>
+                <small>+340 minggu ini</small>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                <h3>Task Completed</h3>
+                <div class="stat-number">147</div>
+                <small>92% target tercapai</small>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                <h3>Productivity</h3>
+                <div class="stat-number">94<span style="font-size:1.2rem;">%</span></div>
+                <small>+5% efisiensi</small>
+            </div>
+        </div>
+
+        <!-- row charts + activities -->
+        <div class="dashboard-row">
+            <div class="card-panel">
+                <div class="card-header">
+                    <span><i class="fas fa-chart-line" style="margin-right: 8px;"></i> Weekly Activity</span>
+                    <span style="font-size:0.7rem; background:#f0f4f9; padding:0.2rem 0.6rem; border-radius:20px;">last 7 days</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="activityChart" width="400" height="180" style="max-height:180px; width:100%"></canvas>
+                </div>
+            </div>
+            <div class="card-panel">
+                <div class="card-header">
+                    <span><i class="fas fa-bell"></i> Recent Activity</span>
+                    <i class="fas fa-ellipsis-h" style="color:#8da3b5;"></i>
+                </div>
+                <div class="activity-list" id="recentActivityList">
+                    <!-- dynamic by js -->
+                </div>
+            </div>
+        </div>
+
+        <!-- project progress -->
+        <div class="card-panel">
+            <div class="card-header">
+                <span><i class="fas fa-rocket"></i> Active Projects Progress</span>
+                <span style="font-size:0.75rem;">Q2 2026</span>
+            </div>
+            <div class="project-list" id="projectProgressList"></div>
+        </div>
+        <footer>
+            © 2026 Aura Workspace — Secure & Enterprise Ready
+        </footer>
+    </main>
+</div>
+
+<script>
+    // ========== SESSION & DATA HANDLING ==========
+    // Ambil data user dari localStorage (setelah login di halaman sebelumnya)
+    // Untuk demo, jika tidak ada kita set default user "Alexander Putra"
+    let currentUser = {
+        name: "Alexander Putra",
+        email: "demo@aura.com",
+        role: "Product Manager"
+    };
+
+    // cek apakah ada data dari halaman login via localStorage
+    const storedUser = localStorage.getItem('aura_logged_user');
+    if (storedUser) {
+        try {
+            const parsed = JSON.parse(storedUser);
+            if (parsed.name) currentUser = parsed;
+        } catch(e) {}
+    } else {
+        // fallback jika tidak ada, set default namun tetap simulasikan login dari sebelumnya
+        // agar seamless: set default user
+        currentUser = { name: "Alexander Putra", email: "demo@aura.com", role: "Product Manager" };
+        localStorage.setItem('aura_logged_user', JSON.stringify(currentUser));
+    }
+
+    // Tampilkan nama user di sidebar
+    document.getElementById('userNameDisplay').innerText = currentUser.name;
+    const avatarElem = document.getElementById('userAvatar');
+    const initial = currentUser.name.charAt(0).toUpperCase() + (currentUser.name.split(' ')[1]?.charAt(0).toUpperCase() || '');
+    avatarElem.innerText = initial;
+
+    // Format tanggal indonesia profesional
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    document.getElementById('currentDate').innerText = new Date().toLocaleDateString('id-ID', options);
+
+    // ========== CHART.JS ==========
+    let ctx = document.getElementById('activityChart').getContext('2d');
+    let activityChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
+            datasets: [{
+                label: 'Interactions',
+                data: [42, 58, 67, 83, 94, 78, 65],
+                borderColor: '#2c6e9e',
+                backgroundColor: 'rgba(44,110,158,0.02)',
+                borderWidth: 2.5,
+                pointBackgroundColor: '#2c6e9e',
+                pointBorderColor: '#fff',
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                tension: 0.3,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: { backgroundColor: '#0f2b3d' }
+            },
+            scales: {
+                y: { grid: { color: '#eef2f8' }, beginAtZero: true }
+            }
+        }
+    });
+
+    // ========== DATA AKTIVITAS & PROYEK ==========
+    const recentActivities = [
+        { text: "Menyelesaikan revisi UI dashboard", time: "2 jam lalu", icon: "fas fa-pen-fancy" },
+        { text: "Mengirim laporan performa tim", time: "5 jam lalu", icon: "fas fa-chart-bar" },
+        { text: "Meeting dengan klien (Aura Core)", time: "kemarin", icon: "fas fa-video" },
+        { text: "Mengupdate dokumentasi API", time: "kemarin", icon: "fas fa-code" }
+    ];
+
+    const projects = [
+        { name: "Design System Revamp", progress: 78 },
+        { name: "Mobile App v3", progress: 45 },
+        { name: "Integrasi Payment Gateway", progress: 92 },
+        { name: "Data Security Overhaul", progress: 33 }
+    ];
+
+    function renderActivities() {
+        const container = document.getElementById('recentActivityList');
+        container.innerHTML = '';
+        recentActivities.forEach(act => {
+            const div = document.createElement('div');
+            div.className = 'activity-item';
+            div.innerHTML = `
+                <div class="activity-dot"></div>
+                <div style="flex:1"><i class="${act.icon}" style="width: 24px; margin-right: 10px; color:#3f7e9e;"></i> ${act.text}</div>
+                <small style="color:#8aaec2;">${act.time}</small>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function renderProjects() {
+        const container = document.getElementById('projectProgressList');
+        container.innerHTML = '';
+        projects.forEach(proj => {
+            const div = document.createElement('div');
+            div.className = 'project-item';
+            div.innerHTML = `
+                <span style="font-weight:500;">${proj.name}</span>
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <span style="font-size:0.75rem; font-weight:600;">${proj.progress}%</span>
+                    <div class="progress-bar"><div class="progress-fill" style="width: ${proj.progress}%;"></div></div>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    renderActivities();
+    renderProjects();
+
+    // ========== SIDEBAR NAVIGASI ==========
+    const navItems = document.querySelectorAll('.nav-item');
+    const mainHeading = document.getElementById('mainHeading');
+    const subHeading = document.getElementById('subHeading');
+
+    function updateContent(tabId) {
+        if (tabId === 'dashboard') {
+            mainHeading.innerText = 'Dashboard';
+            subHeading.innerText = 'Ringkasan performa & aktivitas terkini';
+            document.querySelector('.stats-grid').style.display = 'grid';
+            document.querySelector('.dashboard-row').style.display = 'grid';
+            document.querySelector('.card-panel:last-of-type').style.display = 'block';
+            // Tampilkan semua komponen
+            const secondPanel = document.querySelectorAll('.card-panel');
+            if (secondPanel[2]) secondPanel[2].style.display = 'block';
+        } else {
+            // untuk demo, kita hanya simulasi perubahan teks konten (tetap tampil elemen tapi dengan info)
+            document.querySelector('.stats-grid').style.display = 'none';
+            document.querySelector('.dashboard-row').style.display = 'none';
+            const panels = document.querySelectorAll('.card-panel');
+            panels.forEach(p => p.style.display = 'none');
+            
+            // Tampilkan panel info untuk tab lain secara elegan
+            let infoPanel = document.getElementById('dynamicInfoPanel');
+            if(!infoPanel) {
+                infoPanel = document.createElement('div');
+                infoPanel.id = 'dynamicInfoPanel';
+                infoPanel.className = 'card-panel';
+                infoPanel.style.padding = '2rem';
+                infoPanel.style.textAlign = 'center';
+                document.querySelector('.main-content').insertBefore(infoPanel, document.querySelector('footer'));
+            }
+            infoPanel.style.display = 'block';
+            if(tabId === 'projects') {
+                infoPanel.innerHTML = `<i class="fas fa-folder-open" style="font-size: 3rem; color:#2c6e9e; margin-bottom:1rem; display:block;"></i><h3>Kelola Proyek Aktif</h3><p style="margin-top:0.5rem;">Fitur manajemen proyek premium segera hadir. Saat ini menampilkan progress project cards di dashboard utama.</p>`;
+                mainHeading.innerText = 'Projects';
+                subHeading.innerText = 'Kelola timeline dan sumber daya';
+            } else if(tabId === 'analytics') {
+                infoPanel.innerHTML = `<i class="fas fa-chart-pie" style="font-size: 3rem; color:#2c6e9e; margin-bottom:1rem; display:block;"></i><h3>Analytics Deep Dive</h3><p>Visualisasi lanjutan dan laporan real-time tersedia untuk role eksekutif.</p>`;
+                mainHeading.innerText = 'Analytics';
+                subHeading.innerText = 'Wawasan berdasarkan data';
+            } else if(tabId === 'team') {
+                infoPanel.innerHTML = `<i class="fas fa-user-friends" style="font-size: 3rem; color:#2c6e9e;"></i><h3 style="margin-top: 1rem;">Tim Kolaboratif</h3><p>Anggota tim: ${currentUser.name}, Sarah, Michael, dan 7 lainnya.</p>`;
+                mainHeading.innerText = 'Team Collaboration';
+                subHeading.innerText = 'Manajemen anggota & role';
+            } else if(tabId === 'settings') {
+                infoPanel.innerHTML = `<i class="fas fa-sliders-h" style="font-size: 3rem; color:#2c6e9e;"></i><h3>Preferensi Akun</h3><p>Notifikasi, keamanan, dan preferensi workspace dapat dikustomisasi.</p>`;
+                mainHeading.innerText = 'Settings';
+                subHeading.innerText = 'Konfigurasi akun & keamanan';
+            }
+        }
+        if(tabId !== 'dashboard') {
+            // hide original stats row
+            const statGrid = document.querySelector('.stats-grid');
+            if(statGrid) statGrid.style.display = 'none';
+            const rowDash = document.querySelector('.dashboard-row');
+            if(rowDash) rowDash.style.display = 'none';
+            const projectCard = document.querySelectorAll('.card-panel');
+            if(projectCard.length > 2) projectCard[2].style.display = 'none';
+        } else {
+            const statGrid = document.querySelector('.stats-grid');
+            if(statGrid) statGrid.style.display = 'grid';
+            const rowDash = document.querySelector('.dashboard-row');
+            if(rowDash) rowDash.style.display = 'grid';
+            const projectPanels = document.querySelectorAll('.card-panel');
+            if(projectPanels.length >= 3) projectPanels[2].style.display = 'block';
+            const infoPanelDynamic = document.getElementById('dynamicInfoPanel');
+            if(infoPanelDynamic) infoPanelDynamic.style.display = 'none';
+        }
+    }
+
+    navItems.forEach(item => {
+        item.addEventListener('click', (e) => {
+            const tab = item.getAttribute('data-tab');
+            navItems.forEach(nav => nav.classList.remove('active'));
+            item.classList.add('active');
+            updateContent(tab);
+            // mobile: close sidebar after click
+            if(window.innerWidth <= 900) {
+                sidebar.classList.remove('open');
+                overlay.classList.remove('active');
+            }
+        });
+    });
+
+    // Logout: clear storage dan kembali ke halaman login (simulasi)
+    const logoutBtn = document.getElementById('logoutBtn');
+    logoutBtn.addEventListener('click', () => {
+        localStorage.removeItem('aura_logged_user');
+        localStorage.removeItem('aura_remember_email');
+        // Redirect ke halaman login (dalam demo ini kita reload ke halaman login simulasi)
+        // Karena kita tidak memiliki file login terpisah, kita arahkan ke halaman yang sama? tapi lebih tepat redirect.
+        // Buat alert dan reset ke awal dengan mengosongkan storage dan reload
+        alert('Anda telah logout. Kembali ke halaman login.');
+        window.location.href = 'login.html'; // asumsi login.html tersedia, jika tidak kita reload ke index asli?
+        // Sebagai fallback, jika tidak ada login.html, kita set ulang state.
+        // Namun untuk kemudahan, kita refresh dan hapus user
+        window.location.reload();
+    });
+
+    // Mobile menu toggle
+    const menuToggle = document.getElementById('menuToggleBtn');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('mobileOverlay');
+    menuToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+        overlay.classList.toggle('active');
+    });
+    overlay.addEventListener('click', () => {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('active');
+    });
+
+    // inisialisasi pertama tampilan dashboard aktif
+    updateContent('dashboard');
+    
+    // Efek tambahan: update chart responsif
+    window.addEventListener('resize', () => {
+        if(activityChart) activityChart.resize();
+    });
+
+    // Simpan status logout ketika ada klik navigasi ke logout diatas sudah.
+    // juga agar seamless, jika belum login dan tidak ada user, set user default
+    if(!storedUser) {
+        console.log('new session: default user');
+    }
+</script>
+</body>
+</html>
